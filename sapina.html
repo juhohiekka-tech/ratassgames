@@ -1,0 +1,93 @@
+<!doctype html><html lang="fi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Säpinän kinkkujahti</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 30%,#234565,#09162c 82%);color:#fff8df;text-align:center;font:600 16px system-ui;min-height:100svh;display:grid;place-items:center}main{width:min(94vw,850px);padding:22px 0}header,aside{display:flex;align-items:center;justify-content:space-between}header{color:#ffd17a;font-size:12px;letter-spacing:3px}button{font:900 18px system-ui;color:#351e2b;border:0;border-radius:32px;background:#ffca5f;padding:12px 30px;box-shadow:0 5px #c46b39;cursor:pointer}button:active{transform:translateY(3px)}header button{background:#193450;border:1px solid #577087;font-size:14px;color:#fff;box-shadow:none;padding:7px 14px;letter-spacing:0}h1{font:900 clamp(31px,7vw,65px)/1.07 Georgia;letter-spacing:-.05em;margin:12px 0 18px;text-shadow:0 4px #071325}h1 i{color:#ffcb6d}section{border:3px solid #69889f;border-radius:26px;overflow:hidden;position:relative;box-shadow:0 15px 50px #04112888}canvas{display:block;width:100%;height:clamp(340px,56svh,510px);touch-action:none}aside{background:#10243e;padding:12px 5%;font-size:clamp(13px,3vw,18px);color:#cee6f3}b{color:#ffd271;font-variant-numeric:tabular-nums}#panel{position:absolute;bottom:7%;width:100%;pointer-events:none;color:#142942}#panel button{pointer-events:auto}#result{font-size:19px;font-weight:900;margin:0 0 12px}footer{margin:19px 0 0;color:#c1d9ed;font-size:14px}#bar{height:4px;background:#ffbb56;transform-origin:left}
+</style>
+<main><header>★ &nbsp; JENNALLE <button id="sound">Äänet pois</button></header>
+<h1>Säpinän <i>kinkkujahti</i></h1>
+<section><aside><span>Kinkut <b id="score">0</b></span><span>Aikaa <b id="time">30 s</b></span><span>Ennätys <b id="best">0</b></span></aside><div id="bar"></div>
+<canvas id="game" aria-label="Ohjaa Säpinä karkuun pomppivan kinkun luo"></canvas>
+<div id="panel"><div id="result" aria-live="polite">Kinkku karkasi!</div><button id="start">Aloita jahti ▶</button></div></section>
+<footer>Ohjaa Säpinää sormella, hiirellä tai nuolinäppäimillä. Kahdeksannesta kinkusta Säpinä lähtee kierimään!</footer></main>
+<script>
+const $=id=>document.getElementById(id),g=$('game'),c=g.getContext('2d'),tau=Math.PI*2;
+let W,H,x,y,u,v,a,t=0,last=0,left=30,n=0,record=0,active=false,target=null,keys=new Set(),pop=0,px,py,dir=1,run=false,ac,mute=true,s;
+try{record=+localStorage.sapinaBest||0}catch{}$('best').textContent=record;
+function resize(){let r=g.getBoundingClientRect(),d=Math.min(devicePixelRatio,2);W=r.width;H=r.height;g.width=W*d;g.height=H*d;c.setTransform(d,0,0,d,0,0);s=Math.min(W/520,H/400,1.14);if(!active)idle()}
+function idle(){x=W*.32;y=H*.49;u=W*.71;v=H*.47}
+new ResizeObserver(resize).observe(g);resize();
+function oval(x,y,w,h,f){c.fillStyle=f;c.beginPath();c.ellipse(x,y,w,h,0,0,tau);c.fill()}
+function poly(f,...p){c.fillStyle=f;c.beginPath();for(let i=0;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);c.fill()}
+function line(f,w,...p){c.strokeStyle=f;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(...p.slice(0,2));if(p.length===8)c.bezierCurveTo(...p.slice(2));else c.lineTo(...p.slice(2));c.stroke()}
+function scene(){
+let grad=c.createLinearGradient(0,0,0,H);['#192849','#607dab','#b8dcee','#e5f6ff'].forEach((z,i)=>grad.addColorStop([0,.27,.32,1][i],z));c.fillStyle=grad;c.fillRect(0,0,W,H);
+oval(.76*W,H*.135,34,34,'#fff1c328');oval(.76*W,H*.135,24,24,'#fff3cb');
+for(let i=0;i<50;i++)oval((i*179.34)%W,(i*i*11.3)%(H*.23),1,1,'#fffae7')
+for(let j=0;j<2;j++)for(let i=0;i<W/36+2;i++){let b=H*(.28+j*.044),q=i*37-j*10,h=32+Math.sin(i*42+j)*22+j*20;
+for(let k=0;k<3;k++){let z=b-h+k*h*.23,w=h*(.25+.08*k);poly(j?'#18435a':'#395576',q,z,q-w,z+h*.56,q+w,z+h*.56);if(j)poly('#c7e0ef',q,z,q-w*.8,z+h*.39,q,z+h*.29,q+w*.8,z+h*.39)}}
+c.save();c.translate(W*.19,H*.31);c.scale(s,s);c.fillStyle='#87453c';c.fillRect(-51,-54,102,55);c.fillRect(22,-90,14,47);poly('#59323b',-65,-46,0,-103,65,-46);line('#fff5eb',10,-64,-47,0,-103);line('#fff5eb',10,0,-103,64,-47);
+for(let q of [-30,30]){c.fillStyle='#ffcb68';c.fillRect(q-11,-38,22,25);line('#804032',3,q,-38,q,-12);line('#804032',3,q-11,-25,q+11,-25)}c.fillStyle='#482f3b';c.fillRect(-10,-32,20,32);oval(0,-70,8,8,'#ffda88');c.restore();
+oval(W/2,H*.37,W*.74,H*.065,'#b8dcee');
+for(let i=1;i<65;i++)oval(i*77.89%W,H*.37+(i*i*13.8)%(H*.62),3+i%6,1.6,'#ffffff82')
+for(let i=0;i<78;i++)oval((i*129.5+Math.sin(t+i)*10+12)%W,(i*31.61+t*(10+i%22))%H,1+i%3*.55,1+i%3*.55,'#ffffffbf')
+}
+let belly=0,spin=0,rollDir=1,notice=0;
+function cat(){
+let b=run?Math.sin(21*t)*4:Math.sin(3*t)*1.5,ink='#2e2939',fur='#797889',white='#fff7e5';
+c.save();c.translate(x,y);const rolling=active&&n>=8,k=s*(1+belly*.58);
+c.scale(dir*k,k);oval(-4,rolling?48:31,53,9,'#6895b966');
+if(rolling){c.rotate(spin);c.translate(4,5);b=0}
+else c.translate(0,b);
+
+line(ink,17,-38,9,-91,6,-65,-43,-80,-30+b);line(fur,11,-38,9,-91,6,-65,-43,-80,-30+b);
+for(let i of [-1,1]){oval(i*28,-b+28,15,9,ink);oval(i*28+(run?i*b:0),-b+28,12,6,white)}
+oval(-8,-3,53,39+belly*12,ink);oval(-8,-3,50,36+belly*12,fur);oval(2,7,36+belly*5,25+belly*11,white);
+for(let i of [-1,1]){let q=17+i*25;poly(ink,q-i*20,-42,q+i*5,-69,q+i*11,-26);poly('#eaa39e',q-i*9,-43,q+i*4,-60,q+i*7,-38)}
+oval(17,-23,41,33,ink);oval(17,-23,38,30,fur);
+for(let i of [-1,0,1])line('#494659',5,17+i*10,-50+Math.abs(i)*2,17+i*7,-41);
+for(let i of [-1,1]){let q=17+i*17;oval(q,-24,7,9,'#ffda75');oval(q+2,-24,4,8,ink);oval(q+3,-28,1.8,2,'white');oval(20+i*9,-10,12,9,white);for(let j of [-1,1])line(ink,1.5,17+i*23,-12+j*2,17+i*47,-11+j*7)}
+poly('#b7535d',15,-15,25,-15,20,-9);line('#d33f42',7,-4,5,34,5);oval(17,11,7,7,'#ffbb36');c.restore()
+}
+function ham(){
+c.save();c.translate(u,v);c.scale(s,s);oval(0,21,30,6,'#6895b955');c.translate(0,-5-Math.abs(Math.sin(t*5))*10);c.rotate(-.43+Math.sin(t*5)*.11);
+for(let [f,r] of [['#6e3433',9],['#fff6d8',6]]){line(f,r*2-4,9,0,37,0);for(let j of [-1,1])oval(39,j*5,r,r,f)}
+oval(-2,0,31,23,'#71312e');oval(-2,0,28,20,'#c45b29');for(let i of [0,10]){line('#ffaf44',3,i-6,-17,i+10,10);line('#883220',2,i+11,-13,i-4,15)}
+for(let [r,f] of [[24,'#753231'],[21,'#ffe0ab'],[17,'#ed7974'],[6,'#ffedc5']])oval(-18,1,r*.78,r,f);
+c.restore()
+}
+function beep(h){if(mute||!ac)return;let o=ac.createOscillator(),z=ac.createGain();o.frequency.value=h;o.frequency.exponentialRampToValueAtTime(h*1.6,ac.currentTime+.12);z.gain.value=.09;z.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.18);o.connect(z).connect(ac.destination);o.start();o.stop(ac.currentTime+.2)}
+$('sound').onclick=()=>{ac??=new AudioContext();ac.resume();mute=!mute;$('sound').textContent=mute?'Äänet pois':'Äänet päällä';beep(540)}
+function spawn(){u=x<W/2?W*.84:W*.16;v=H*(.4+Math.random()*.47);a=Math.random()*tau}
+$('start').onclick=()=>{belly=spin=notice=0;rollDir=dir=1;active=true;target=null;left=30;n=pop=0;idle();spawn();$('panel').hidden=true;$('start').blur();beep(330)}
+function point(e){let r=g.getBoundingClientRect();target=[e.clientX-r.left,e.clientY-r.top]}
+g.onpointerdown=e=>{g.setPointerCapture(e.pointerId);point(e)};g.onpointermove=point;
+onkeydown=e=>{if(e.key.startsWith('Arrow')){e.preventDefault();target=null;keys.add(e.key)}};
+onkeyup=e=>keys.delete(e.key);onblur=()=>keys.clear();
+const clamp=(x,l,h)=>Math.max(l,Math.min(x,h))
+function tick(ms){
+let dt=Math.min(.05,(ms-last)/1000);last=ms;t+=dt;run=false;
+if(active){
+belly+=(1-Math.exp(-dt*9))*(Math.min(n/12,1)-belly);
+const rolling=n>=8,ox=x,oy=y;
+left=Math.max(0,left-dt);let dx=Number(keys.has('ArrowRight'))-Number(keys.has('ArrowLeft')),dy=Number(keys.has('ArrowDown'))-Number(keys.has('ArrowUp'));
+if(target){dx=target[0]-x;dy=target[1]-y}
+let length=Math.hypot(dx,dy),step=Math.min(target?1:Infinity,Math.max(300,W*.75)*(1-.48*belly)*dt/(length||1));
+if(length){if(!rolling&&Math.abs(dx)>.1)dir=Math.sign(dx);run=true;x+=dx*step;y+=dy*step}
+const pad=(rolling?65:51)*s*(1+.58*belly);
+x=clamp(x,pad,W-pad);y=clamp(y,Math.max(pad,H*.34),H-pad);
+if(rolling){
+ if(Math.abs(x-ox)>.1)rollDir=Math.sign(x-ox);
+ spin+=dir*rollDir*Math.hypot(x-ox,y-oy)/(48*s*(1+.58*belly))
+}
+let speed=Math.min(95+n*9,Math.max(300,W*.75)*.39);u+=Math.cos(a)*speed*dt;v+=Math.sin(a)*speed*dt;
+if(u<48*s||u>W-48*s)a=Math.PI-a;if(v<H*.34||v>H-29*s)a=-a;
+u=clamp(u,48*s,W-48*s);v=clamp(v,H*.34,H-29*s);
+if(Math.hypot(x-u,y-v)<(59+32*belly)*s){n++;if(n===8){notice=1.8;beep(155)}px=u;py=v;pop=.58;beep(430+n*14);spawn()}
+if(!left){active=false;dir=1;belly=spin=notice=0;idle();record=Math.max(n,record);try{localStorage.sapinaBest=record}catch{}$('best').textContent=record;$('result').textContent=n+' '+(n===1?'kinkku':'kinkkua')+'! '+(n?'Sohva kutsuu.':'Kinkku voitti.');$('start').textContent='Uusi jahti ↻';$('panel').hidden=false;beep(190)}
+$('score').textContent=n;$('time').textContent=Math.ceil(left)+' s';$('bar').style.transform='scaleX('+left/30+')'
+}
+scene();ham();cat();
+if(notice>0){notice-=dt;c.save();c.textAlign='center';c.font='900 19px system-ui';c.fillStyle='#ffdf86';c.shadowColor='#172947';c.shadowBlur=6;c.fillText('Nyt mennään kierien!',W/2,36);c.restore()}
+if(pop>0){pop-=dt;c.font='900 26px system-ui';c.fillStyle='#942c38';c.fillText('+1',px-14,py-40-(.58-pop)*65)}
+requestAnimationFrame(tick)}
+requestAnimationFrame(tick)
+</script></html>
