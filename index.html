@@ -55,9 +55,10 @@
  try{const r=await fetch(api,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
  if(r.status===429)status.textContent=tr("Odota minuutti ja yritä uudelleen.","Wait one minute and retry.");
  else if(r.status===400)status.textContent=tr("Tarkista viesti ja poista linkit.","Check your message and remove links.");
- else if(!r.ok)throw Error();
+ else if(r.status===413)status.textContent=tr("Palvelin hylkäsi viestin koon (413).","Message size rejected (413).");
+ else if(!r.ok)status.textContent=tr("Lähetys epäonnistui. Palvelimen vastaus ","Posting failed. Server response ")+r.status;
  else{form.elements.body.value="";await load(true)}}
- catch{status.textContent=tr("Lähetystä ei voitu varmistaa. Päivitä lista.","Could not confirm. Refresh the list.")}
+ catch{status.textContent=tr("Selain ei saanut vastausta keskustelupalvelusta. Tarkista viestilista ennen uutta lähetystä.","Could not confirm. Refresh the list.")}
  finally{send.disabled=refresh.disabled=false;for(const f of form.elements)f.readOnly=false}};
  old.before(box);const details=box.querySelector("details");
  for(const el of [box.previousElementSibling?.previousElementSibling,box.previousElementSibling,old])if(el)details.append(el);
