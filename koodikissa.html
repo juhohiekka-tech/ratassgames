@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="fi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Brucen koodikoe · Ratass Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 60% 20%,#302750,#101120 76%);color:#fff4df;font:16px/1.45 system-ui;min-height:100vh}
+main{width:min(94%,1000px);margin:auto;padding:16px 0 42px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+a{color:#ffcb83;text-decoration:none;font-weight:700}header{font:700 13px monospace;letter-spacing:1px;color:#99e7db}
+h1{font-size:clamp(29px,4vw,47px);letter-spacing:-.045em;margin:12px 0 0}h1 span{color:#ffbc69}
+p{margin:4px 0 14px;color:#ddd9ee}button,.cta,input{font:inherit;border:1px solid #625a83;background:#282640;border-radius:12px;color:#fff4df;padding:12px 16px}
+button,.cta{cursor:pointer;font-weight:750;display:inline-block}button:hover:not(:disabled),button:focus-visible,.cta:hover{border-color:#ffca80;background:#433862}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #96ffee}button:disabled{cursor:default;opacity:.5}
+#scene{border:2px solid #79628e;border-radius:19px;overflow:hidden;background:#1a1729;position:relative;cursor:zoom-in}
+#art{display:block;width:100%;height:auto;transform-origin:46.5% 35%;transition:transform .28s}
+#scene.zoom #art{transform:scale(3.18);transform-origin:46.5% 31%}#scene.zoom{cursor:zoom-out}
+#zoom{position:absolute;bottom:9px;right:9px;background:#11132bee;font-size:13px;border-color:#938bb0;padding:7px 12px}
+h2{font-size:clamp(19px,3vw,25px);margin:15px 0 10px}
+#options{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+#options button.yes{background:#a6f1c7;color:#13352a;opacity:1}#options button.no{background:#713347;color:white;opacity:1}
+#note{margin-top:12px;color:#ffd595}#next,.cta{background:#ffc16d;color:#24172a;border:none}#next:hover,.cta:hover{background:#ffe0a6}
+#reward{border:1px solid #a87d45;background:#29233b;padding:18px;border-radius:16px;margin:14px 0}#reward h2{color:#ffcd7d;margin-top:0}
+[hidden]{display:none!important}input{max-width:100%;min-width:0;background:#171728}#prizes{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}#open{padding:7px 12px;font-size:14px}
+dialog{background:#171829;color:#b8f6df;border:1px solid #8e80ab;border-radius:16px;max-width:94vw}dialog::backdrop{background:#080818cf}pre{font-size:clamp(16px,4vw,26px);line-height:1.55}
+@media(max-width:620px){#options{grid-template-columns:1fr 1fr}#zoom{font-size:11px;bottom:3px;right:3px;padding:4px 8px}main{padding-top:10px}p{font-size:15px}#open{margin-bottom:6px}.row{gap:4px}}
+@media(prefers-reduced-motion:reduce){#art{transition:none}}
+</style>
+<main><header><a href="./#bruce">← RATASS STUDIO</a><span id="counter"></span></header>
+<h1>Brucen <span>koodikoe</span></h1>
+<p>Tunnista vasemman näytön ohjelmointikieli. Yksi oikea vastaus avaa taustakuvan ja oman koodidiplomin.</p>
+<div id="scene">
+<svg id="art" viewBox="0 0 1672 941" role="img" aria-label="Juho ja Bruce ohjelmoivat. Koodin voi avata myös tekstinä.">
+<image href="juho-bruce.webp" width="1672" height="941"/>
+<path fill="#191a30" d="M549 226 L1015 198 L1012 407 Q988 408 951 449 L938 445 Q933 407 923 392 Q901 399 880 445 Q837 422 824 468 L819 473 L781 457 L803 478 L744 476 L759 521 L537 520 L542 388 L534 374 L544 326 L541 310 L551 282Z"/>
+<g transform="translate(560 228) skewY(-3)" font-family="monospace" font-size="26" font-weight="bold">
+<circle cx="11" cy="14" r="7" fill="#ff8080"/><circle cx="35" cy="14" r="7" fill="#ffd46e"/><circle cx="59" cy="14" r="7" fill="#7ef3b3"/>
+<text x="440" y="21" font-size="16" text-anchor="end" fill="#bba9d9">RATASS / EDITORI</text>
+<g id="lines"></g></g></svg>
+<button id="zoom">Suurenna näyttö</button></div>
+<div class="row"><h2>Millä kielellä Bruce koodasi?</h2><button id="open">Lue koodi tekstinä</button></div>
+<div id="options"></div><p id="note" role="status"></p>
+<button id="next" hidden>Seuraava →</button>
+<section id="reward" hidden><h2>★ Bruce hyväksyi sinut tiimiin!</h2>
+<p id="badge"></p><label>Nimi diplomiin (vapaaehtoinen)<br><input maxlength="26" id="name" placeholder="Nimimerkki" autocomplete="off"></label>
+<div id="prizes"><button id="save" class="cta">Lataa diplomi</button><a class="cta" href="juho-bruce.webp" download="Ratass-Studio.webp">Lataa taustakuva</a></div>
+</section>
+<dialog id="dialog"><pre id="plain"></pre><form method="dialog"><button>Sulje</button></form></dialog></main>
+<script>
+const questions=[
+['Python',['kalat = [2, 3, 4]','for n in kalat:','    print(n * 2)'],'Pythonissa for-rivin päättää kaksoispiste. Sisennys kertoo, mikä kuuluu silmukkaan.'],
+['C++',['#include <iostream>','int main() {','  std::cout << 9;','}'],'std::cout on C++:n tulostusvirta. Bruce tulostaa yhdeksän elämäänsä.'],
+['JavaScript',['const tassut = 4;','const kissat = 2;','console.log(','  tassut * kissat',');'],'JavaScriptissä const määrittelee vakiosidoksen ja console.log tulostaa konsoliin. Tulos on 8.'],
+['Perl',['use strict;','my @kalat = (2, 3);','print summaa(@kalat);','sub summaa {','  $_[0]+$_[1] }'],'Perlissä @kalat on taulukko. Aliohjelma saa arvot taulukossa @_ ja palauttaa summan 5.'],
+['Bash',['kalat=(2 3 4)','for n in "${kalat[@]}"','do','  echo "$n"','done'],'Bashin taulukon arvot saa esiin merkinnällä ${kalat[@]}. Silmukka päättyy sanaan done.']
+];
+const el=id=>document.getElementById(id);
+function mix(arr){let a=arr.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+let deck,i,points,locked;
+function start(){deck=mix(questions);i=points=0;el('reward').hidden=true;show()}
+function show(){
+ locked=false;const [lang,code]=deck[i];
+ el('scene').classList.remove('zoom');el('zoom').textContent='Suurenna näyttö';
+ el('counter').textContent=(i+1)+' / 5   ·   OIKEIN '+points;
+ el('note').textContent='';el('next').hidden=true;el('plain').textContent=code.join('\n');
+ el('lines').replaceChildren();el('options').replaceChildren();
+ code.forEach((line,j)=>{
+  const text=document.createElementNS('http://www.w3.org/2000/svg','text');
+  text.setAttribute('y',66+j*34);text.setAttribute('x',10);
+  text.setAttribute('fill',['#f3a5ff','#ffdb81','#92edee','#f5efdd','#f3a5ff'][j]);
+  text.setAttribute('xml:space','preserve');text.style.whiteSpace='pre';text.textContent=line;
+  el('lines').append(text)
+ });
+ const other=mix(questions.filter(q=>q[0]!==lang)).slice(0,3).map(q=>q[0]);
+ for(const answer of mix([lang,...other])){
+  const button=document.createElement('button');button.textContent=answer;
+  button.onclick=()=>choose(answer,button);el('options').append(button)
+ }
+}
+function choose(answer,button){
+ if(locked)return;locked=true;
+ const [lang,code,why]=deck[i],ok=answer===lang;
+ if(ok)points++;else button.className='no';
+ for(const b of el('options').children){b.disabled=true;if(b.textContent===lang)b.className='yes'}
+ el('counter').textContent=(i+1)+' / 5   ·   OIKEIN '+points;
+ el('note').textContent=(ok?'Oikein! ':'Oikea vastaus oli '+lang+'. ')+why+(i===4?' Sait '+points+'/5 oikein.':'');
+ el('next').textContent=i===4?'Pelaa uudelleen ↻':'Seuraava →';el('next').hidden=false;
+ if(points){el('reward').hidden=false;el('badge').textContent='Oikeita vastauksia tällä kierroksella '+points+'/5. Nimi pysyy laitteellasi.'}
+ el('next').focus({preventScroll:true});el('note').scrollIntoView({block:'nearest'})
+}
+el('scene').onclick=()=>{el('zoom').textContent=el('scene').classList.toggle('zoom')?'Näytä koko kuva':'Suurenna näyttö'};
+el('open').onclick=()=>el('dialog').showModal();
+el('next').onclick=()=>{if(i===4)start();else{i++;show()}el('scene').scrollIntoView({block:'nearest'});el('options').firstChild.focus({preventScroll:true})};
+el('save').onclick=()=>{
+ const canvas=document.createElement('canvas');canvas.width=1440;canvas.height=900;
+ const c=canvas.getContext('2d');c.fillStyle='#14152c';c.fillRect(0,0,1440,900);
+ c.strokeStyle='#ffcb82';c.lineWidth=4;c.strokeRect(36,36,1368,828);c.strokeRect(50,50,1340,800);
+ function line(str,y,size,color='#ffcf91'){c.font='bold '+size+'px monospace';c.textAlign='center';c.fillStyle=color;c.fillText(str,720,y,1260)}
+ line('R A T A S S   S T U D I O',150,36);line('KOODIDIPLOMI',285,100,'#fbf3ff');
+ line(el('name').value.trim()||'Salaperäinen koodikissa',430,77,'#83ebd3');
+ line('Brucen koodikoe   •   '+points+'/5 oikein',550,44,'#fff6ed');
+ line('“Saat käyttää näppäimistöä, kun nukun.”',675,39);
+ line('Bruce, laadunvalvoja   /   '+new Date().toLocaleDateString('fi-FI'),770,28,'#d3c4f6');
+ const a=document.createElement('a');a.href=canvas.toDataURL();a.download='Brucen-koodidiplomi.png';a.click()
+};
+start()
+</script></html>
