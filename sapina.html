@@ -7,7 +7,7 @@
 <section><aside><span>Kinkut <b id="score">0</b></span><span>Aikaa <b id="time">30 s</b></span><span>Ennätys <b id="best">0</b></span></aside><div id="bar"></div>
 <canvas id="game" aria-label="Ohjaa Säpinä karkuun pomppivan kinkun luo"></canvas>
 <div id="panel"><div id="result" aria-live="polite">Kinkku karkasi!</div><button id="start">Aloita jahti ▶</button></div></section>
-<footer>Ohjaa Säpinää sormella, hiirellä tai nuolinäppäimillä. Kahdeksannesta kinkusta Säpinä lähtee kierimään!</footer></main>
+<footer>Ohjaa Säpinää sormella, hiirellä tai nuolinäppäimillä. Kahdeksannesta kinkusta Säpinä lähtee kierimään!</footer><p><a style="color:#ffdc91;background:#172b30;padding:8px 14px;border-radius:12px;text-decoration:none" href="tulokset.html#sapina">Tulostaulukko</a></p></main>
 <script>
 const $=id=>document.getElementById(id),g=$('game'),c=g.getContext('2d'),tau=Math.PI*2;
 let W,H,x,y,u,v,a,t=0,last=0,left=30,n=0,record=0,active=false,target=null,keys=new Set(),pop=0,px,py,dir=1,run=false,ac,mute=true,s;
@@ -82,7 +82,7 @@ let speed=Math.min(95+n*9,Math.max(300,W*.75)*.39);u+=Math.cos(a)*speed*dt;v+=Ma
 if(u<48*s||u>W-48*s)a=Math.PI-a;if(v<H*.34||v>H-29*s)a=-a;
 u=clamp(u,48*s,W-48*s);v=clamp(v,H*.34,H-29*s);
 if(Math.hypot(x-u,y-v)<(59+32*belly)*s){n++;if(n===8){notice=1.8;beep(155)}px=u;py=v;pop=.58;beep(430+n*14);spawn()}
-if(!left){active=false;dir=1;belly=spin=notice=0;idle();record=Math.max(n,record);try{localStorage.sapinaBest=record}catch{}$('best').textContent=record;$('result').textContent=n+' '+(n===1?'kinkku':'kinkkua')+'! '+(n?'Sohva kutsuu.':'Kinkku voitti.');$('start').textContent='Uusi jahti ↻';$('panel').hidden=false;beep(190)}
+if(!left){active=false;window.finishRound?.('sapina',n);dir=1;belly=spin=notice=0;idle();record=Math.max(n,record);try{localStorage.sapinaBest=record}catch{}$('best').textContent=record;$('result').textContent=n+' '+(n===1?'kinkku':'kinkkua')+'! '+(n?'Sohva kutsuu.':'Kinkku voitti.');$('start').textContent='Uusi jahti ↻';$('panel').hidden=false;beep(190)}
 $('score').textContent=n;$('time').textContent=Math.ceil(left)+' s';$('bar').style.transform='scaleX('+left/30+')'
 }
 scene();ham();cat();
@@ -90,4 +90,4 @@ if(notice>0){notice-=dt;c.save();c.textAlign='center';c.font='900 19px system-ui
 if(pop>0){pop-=dt;c.font='900 26px system-ui';c.fillStyle='#942c38';c.fillText('+1',px-14,py-40-(.58-pop)*65)}
 requestAnimationFrame(tick)}
 requestAnimationFrame(tick)
-</script></html>
+</script><script src="tulokset.js"></script></html>
