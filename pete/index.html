@@ -1,0 +1,96 @@
+<!doctype html><html lang="fi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Handyman Pete · Ratass Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#113a40;color:#fff4d0;font:600 clamp(14px,2.2vw,21px) system-ui;text-align:center}main{max-width:min(100%,1100px,152vh);margin:auto}canvas{display:block;width:100%;touch-action:none;cursor:crosshair;border-radius:14px}button{font:inherit;background:#ffda69;color:#173741;border:0;border-radius:10px;padding:.55em 1em;cursor:pointer}footer{display:flex;align-items:center;justify-content:center;gap:12px;padding:8px}#msg{flex:1}
+</style>
+<main><canvas width="1000" height="510" tabindex="0" aria-label="Handyman Pete"></canvas><footer><span id="msg" aria-live="polite">…</span><button id="action" disabled>▶</button></footer></main>
+<script>
+const en=new URLSearchParams(location.search).get('lang')==='en', t=(fi,eng)=>en?eng:fi;
+document.documentElement.lang=en?'en':'fi';
+const cv=document.querySelector('canvas'),g=cv.getContext('2d'),msg=document.querySelector('#msg'),btn=document.querySelector('button');
+const parts=[[120,380,'🛞'],[530,90,'🔋'],[832,401,'⚙️']],truck=[235,151],panda=[872,125],keys=new Set();
+let phase=-1,x,y,target,got,prev=0,face=1;
+const near=([a,b],r)=>Math.hypot(x-a,y-b)<r;
+function act(){
+ if(phase===0||phase===3){phase=1;x=425;y=276;got=new Set();target=null}
+ else if(phase===1&&got.size===3&&near(truck,102)){phase=2;[x,y]=truck;target=null}
+ else if(phase===2&&near(panda,110))phase=3;
+}
+btn.onclick=()=>{act();cv.focus({preventScroll:true})};
+cv.onpointerdown=e=>{
+ e.preventDefault();cv.focus({preventScroll:true});
+ if(phase!==1&&phase!==2)return act();
+ const b=cv.getBoundingClientRect();target=[(e.clientX-b.left)*1000/b.width,(e.clientY-b.top)*510/b.height];
+};
+onkeydown=e=>{
+ let k=e.key.toLowerCase();
+ if(!['arrowleft','arrowright','arrowup','arrowdown','w','a','s','d','e',' ','enter','r'].includes(k))return;
+ e.preventDefault();keys.add(k);
+ if(!e.repeat&&['e',' ','enter'].includes(k))act();
+ if(k==='r'&&phase>0){phase=0;act()}
+};
+onkeyup=e=>keys.delete(e.key.toLowerCase());onblur=()=>keys.clear();
+function move(dt){
+ const key=(a,b)=>+(keys.has(a)||keys.has(b));
+ let dx=key('d','arrowright')-key('a','arrowleft'),dy=key('s','arrowdown')-key('w','arrowup');
+ if(dx||dy)target=null;
+ else if(target){dx=target[0]-x;dy=target[1]-y;if(Math.hypot(dx,dy)<3){target=null;return}}
+ const n=Math.hypot(dx,dy)||1,s=Math.min(target?n:Infinity,dt*(phase===1?216:330))/n;
+ if(dx)face=Math.sign(dx);
+ x=Math.max(68,Math.min(932,x+dx*s));y=Math.max(66,Math.min(456,y+dy*s));
+ if(phase===1)parts.forEach((p,i)=>{if(near(p,49))got.add(i)});
+}
+function box(x,y,w,h,c,r=12){g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()}
+function dot(x,y,r,c){box(x-r,y-r,2*r,2*r,c,r)}
+function txt(s,x,y,size,c='#fff6d5'){g.fillStyle=c;g.font='800 '+size+'px system-ui';g.textAlign='center';g.fillText(s,x,y)}
+function gameStatus(s,b,enabled=true){
+ if(msg.textContent!==s)msg.textContent=s;
+ if(btn.textContent!==b)btn.textContent=b;
+ btn.disabled=!enabled;btn.hidden=!enabled;
+}
+function yard(){
+ box(0,0,1000,510,'#91d966',0);
+ for(let i=0;i<200;i++)dot(i*139%1000,i*i*37%510,4,i%4?'#72bf57':'#fff496');
+ g.lineJoin=g.lineCap='round';g.beginPath();g.moveTo(...truck);g.lineTo(235,275);g.lineTo(720,275);g.lineTo(...panda);g.lineTo(1000,125);
+ for(let [w,c] of [[92,'#c79856'],[80,'#f1d594']]){g.strokeStyle=c;g.lineWidth=w;g.stroke()}
+ for(let i=0;i<26;i++)for(let v of [3,516]){
+ let u=i*40,h=v+Math.sin(i)*10;dot(u,h,37,'#196049');dot(u,h-10,32,'#308652');dot(u-6,h-16,22,'#60b958')}
+ for(let [u,v] of [[84,111],[419,400],[682,122],[928,322]]){
+ box(u-9,v,18,26,'#fff6cf');dot(u,v,21,'#e55235');dot(u-8,v-5,6,'white');dot(u+9,v+5,4,'white')}
+}
+function car(u,v,d=1){
+ g.save();g.translate(u,v);g.scale(d,1);
+ box(-75,-41,90,58,'#aa4a26');for(let i=0;i<3;i++)box(-73,-39+i*18,85,14,'#ff9947',4);
+ box(10,-58,51,75,'#197492');box(18,-51,35,29,'#c0f6ff');box(4,-17,73,36,'#35b8cc');dot(70,-5,7,'#fff49b');
+ for(let i of [-44,44]){dot(i,20,19,'#193648');dot(i,20,9,'#cad7cb')}g.restore()
+}
+const art=['duo.png','pete.webp','wizard.webp','bamboo.webp'].map(src=>{let im=new Image();im.src=src;return im});
+function frame(now){
+ const dt=Math.min(.05,(now-prev)/1000);prev=now;yard();
+ if(phase===0||phase===3){
+ box(62,34,876,440,'#113a40',30);
+ txt(phase===0?'Handyman Pete':t('Bamboo Bubble kyydissä!','Bamboo Bubble is on board!'),500,112,54,'#ffda69');
+ [[350,610,530],[320,400,530],[120,520,510]].forEach(([a,b,w],i)=>{
+ let u=225+i*275;box(u-125,151,250,250,'#fff6d5');g.drawImage(art[i+1],a,b,w,w,u-100,161,200,200);
+ txt(['Pete','Grand Wizard Dobidum','Bamboo Bubble'][i],u,387,19,'#123b40')});
+ txt(t('Idea ja piirrokset · Pekka','Concept and drawings · Pekka'),500,447,25);
+ gameStatus(phase===0?t('Korjaa auto ja hae Bamboo Bubble.','Fix the truck and pick up Bamboo Bubble.'):t('Tehtävä suoritettu!','Mission complete!'),phase===0?t('Aloita','Play'):t('Uudestaan','Replay'))
+ }else{
+ move(dt);
+ g.drawImage(art[0],965,162,730,680,822,66,100,94);
+ if(phase===1){
+ car(...truck);
+ parts.forEach(([u,v,s],i)=>{if(!got.has(i)){
+ v+=4*Math.sin(now/320+i);dot(u,v,38,'#ffcb49');dot(u,v,32,'#fff6cc');
+ if(i===0){dot(u,v,24,'#203744');dot(u,v,13,'#a2bbcc');dot(u,v,6,'#203744')}
+ if(i===1){box(u-20,v-14,40,30,'#287067',4);txt('+ −',u,v+8,19)}
+ if(i===2){for(let j=0;j<8;j++)dot(u+19*Math.sin(j*Math.PI/4),v+19*Math.cos(j*Math.PI/4),6,'#506782');dot(u,v,19,'#506782');dot(u,v,8,'#fff6cc')}
+ }});
+ g.save();g.translate(x,y);g.scale(face,1);g.drawImage(art[0],86,43,796,810,-49,-62,98,100);g.restore();
+ gameStatus(got.size<3?got.size+'/3 · '+t('Kerää osat napauttamalla tai liiku nuolilla.','Tap parts to collect or use arrows.'):t('Palaa kuorma-autolle.','Return to the truck.'),t('Korjaa · E','Repair · E'),got.size===3&&near(truck,102))
+ }else{car(x,y,face);gameStatus(t('Aja pandan luo.','Drive to the panda.'),t('Kyytiin · E','Pick up · E'),near(panda,110))}
+ }
+ requestAnimationFrame(frame)
+}
+Promise.all(art.map(i=>i.decode())).then(()=>{phase=0;requestAnimationFrame(frame)}).catch(()=>msg.textContent=t('Kuvat eivät latautuneet. Päivitä sivu.','Image load failed. Reload the page.'));
+</script></html>
