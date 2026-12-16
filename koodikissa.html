@@ -48,12 +48,15 @@ const questions=[
 ['C++',['#include <iostream>','int main() {','  std::cout << 9;','}'],'std::cout on C++:n tulostusvirta. Bruce tulostaa yhdeksän elämäänsä.'],
 ['JavaScript',['const tassut = 4;','const kissat = 2;','console.log(','  tassut * kissat',');'],'JavaScriptissä const määrittelee vakiosidoksen ja console.log tulostaa konsoliin. Tulos on 8.'],
 ['Perl',['use strict;','my @kalat = (2, 3);','print summaa(@kalat);','sub summaa {','  $_[0]+$_[1] }'],'Perlissä @kalat on taulukko. Aliohjelma saa arvot taulukossa @_ ja palauttaa summan 5.'],
-['Bash',['kalat=(2 3 4)','for n in "${kalat[@]}"','do','  echo "$n"','done'],'Bashin taulukon arvot saa esiin merkinnällä ${kalat[@]}. Silmukka päättyy sanaan done.']
+['Bash',['kalat=(2 3 4)','for n in "${kalat[@]}"','do','  echo "$n"','done'],'Bashin taulukon arvot saa esiin merkinnällä ${kalat[@]}. Silmukka päättyy sanaan done.'],
+['SQL',['SELECT COUNT(*)','FROM (','  SELECT 1 AS kala','  UNION ALL SELECT 2',');'],'SQL:n sisempi kysely tuottaa kaksi riviä. COUNT(*) laskee ne, joten tulos on 2.'],
+['Tcl',['set kalat 3','incr kalat 2','puts $kalat'],'Tcl:n set asettaa muuttujan arvon ja incr kasvattaa sitä. Bruce sai kaksi kalaa lisää, joten puts tulostaa 5.'],
+['AWK',['BEGIN {','  tassut = 4','  print 2 * tassut','  exit','}'],'AWK suorittaa BEGIN-lohkon ennen syötteen lukemista. Bruce ja Säpinä jättävät yhteensä kahdeksan tassunjälkeä.']
 ];
 const el=id=>document.getElementById(id);
 function mix(arr){let a=arr.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 let deck,i,points,locked;
-function start(){deck=mix(questions);i=points=0;el('reward').hidden=true;show()}
+function start(){deck=mix(questions).slice(0,5);i=points=0;el('reward').hidden=true;show()}
 function show(){
  locked=false;const [lang,code]=deck[i];
  el('scene').classList.remove('zoom');el('zoom').textContent='Suurenna näyttö';
