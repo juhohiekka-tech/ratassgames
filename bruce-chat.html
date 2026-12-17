@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bruce Chat · Rat Ass Games</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:dark}body{margin:0;color:#e9eddf;background:#141612;font:16px/1.5 system-ui,sans-serif}a{color:#d5dfad}button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #e8dfad;outline-offset:3px}main{max-width:760px;margin:auto;padding:20px 16px 32px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px;gap:12px}.top a{text-decoration:none;font-weight:650}.subtle{background:#242820;color:#d5dfad;border:1px solid #454b39;border-radius:8px;padding:8px 13px}.chat{border:1px solid #454b39;border-radius:20px;overflow:hidden;background:#1c211a;box-shadow:0 12px 50px #0005}.profile{display:flex;gap:16px;align-items:center;padding:22px;background:linear-gradient(120deg,#30392a,#21271e);border-bottom:1px solid #454b39}.avatar{border-radius:50%;width:68px;height:68px;display:grid;place-items:center;background:#e4e6d9;color:#171a13;font-size:39px;flex-shrink:0}.profile h1{font-size:clamp(23px,5vw,32px);line-height:1.15;margin:0 0 4px;letter-spacing:-.03em}.profile p{margin:0;color:#c0c9ac;font-size:14px}.messages{height:clamp(285px,48vh,520px);overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:18px;background:radial-gradient(ellipse at 5% 10%,#2a3023,transparent 65%)}.message{max-width:86%;display:flex;flex-direction:column;gap:4px;align-self:flex-start}.message.user{align-self:flex-end}.speaker{font-size:12px;color:#a8b19a;padding:0 4px}.user .speaker{text-align:right}.bubble{padding:12px 15px;border-radius:4px 16px 16px 16px;background:#333c2d;color:#f3f5eb;overflow-wrap:anywhere;white-space:pre-wrap}.user .bubble{background:#d5dfad;color:#171a13;border-radius:16px 4px 16px 16px}.actions{padding:14px 18px 18px;border-top:1px solid #454b39}.suggestions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:13px}.suggestions button{font-size:13px;border:1px solid #535d47;background:#1c211a;color:#d5dfad;padding:7px 11px;border-radius:20px}.suggestions button:hover,.subtle:hover{background:#394431}.composer{display:flex;gap:8px}.composer input{min-width:0;flex:1;background:#141612;border:1px solid #535d47;border-radius:10px;padding:12px;color:#fff}.send{background:#d5dfad;color:#171a13;border:0;border-radius:10px;padding:12px 17px;font-weight:750}.send:hover{background:#e8efce}.footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;font-size:12px;color:#adb69e}.clear{background:none;color:#b9c3aa;border:0;text-decoration:underline;padding:4px}button:disabled{opacity:.5;cursor:default}@media(max-width:440px){main{padding:12px 10px 24px}.profile{padding:16px}.avatar{width:53px;height:53px;font-size:32px}.messages{padding:14px}.actions{padding:12px}.send{padding:12px}.message{max-width:92%}}
+</style>
+</head>
+<body><main>
+<div class="top"><a href="index.html" id="back">← Rat Ass Games</a><button type="button" class="subtle" id="language">EN</button></div>
+<section class="chat" aria-label="Bruce Chat">
+<header class="profile"><div class="avatar" aria-hidden="true">🐈‍⬛</div><div><h1>Bruce Chat</h1><p id="subtitle">Mau. Olen valmis keskustelemaan herkuista.</p></div></header>
+<div id="messages" class="messages" role="log" aria-live="polite" aria-label="Keskustelu"></div>
+<div class="actions">
+<div id="suggestions" class="suggestions"></div>
+<form id="composer" class="composer"><input id="question" type="text" maxlength="300" autocomplete="off" required aria-label="Kysy Brucelta" placeholder="Kysy Brucelta…"><button class="send" id="send" type="submit">Lähetä</button></form>
+<div class="footer"><span id="notice">Leikkimielinen botti · Valmiit vastaukset · Viestejä ei lähetetä palvelimelle.</span><button type="button" class="clear" id="clear">Tyhjennä keskustelu</button></div>
+</div></section>
+</main>
+<script>
+"use strict";
+const rules=[
+{re:/\b(kuulumis\w*|kuinkas?\s+(voit|jaksat|menee)|miten\s+(voit|jaksat|menee|sulla\s+menee|sinulla\s+menee|suj\w*)|mit[aä]\s+(?:(?:sulle|sinulle|brucelle)\s+)?(kuuluu|kuulumisia)|how\s+are\s+you|how('?s|\s+is)\s+it\s+going|how\s+do\s+you\s+feel|what('?s|\s+is)\s+up)\b/u,fi:['Tässä ihan liian vähä rapsutuksia saanut.'],en:['I have had far too few scratches around here.'],fixed:true},
+{re:/\b(rapsut\w*|silitt\w*|petting|scratch\w*|cuddles?)\b/u,fi:['Rapsutuksia saa aina antaa lisää. Mutta tarvitsen herkkuja.','Mau. Ensin rapsutukset, sitten herkut.'],en:['More scratches are always welcome. But I need treats.','Meow. Scratches first, then treats.']},
+{re:/\b(turk\w*|v[aä]ri\w*|karva\w*|fur|coat|colo[u]?r\w*)\b/u,fi:['Minulla on hieno tumma ja valkoinen turkki. Sen ylläpito vaatii herkkuja.','Turkkini on tietenkin täydellinen. Tarvitsen herkkuja.'],en:['My dark and white fur is very fine. It requires treats to maintain.','My coat is perfect, naturally. I need treats.']},
+{re:/\b(pekka\w*|lahjo\w*|tietovis\w*|dreamies\w*|dreamis\w*|quiz|brib\w*)\b/u,fi:['En kommentoi Dreamies-skandaalia. Tarvitsen herkkuja.','Tietovisan vastaukset ovat salaisia. Herkut eivät.'],en:['No comment on the Dreamies scandal. I need treats.','Quiz answers are secret. Treats are not.']},
+{re:/\b(juho\w*|is[iä]\w*|omistaja\w*|human|owner|dad)\b/u,fi:['Juho on minun ihmispalvelijani. Hänen tärkein tehtävänsä on tuoda herkkuja.','Juho on paras tyyny. Tarvitsen silti herkkuja.'],en:['Juho is my human servant. His main job is bringing treats.','Juho is the best pillow. I still need treats.']},
+{re:/\b(tyyny\w*|nuku\w*|nukk\w*|uni\w*|v[aä]sy\w*|s[aä]nky\w*|pillow\w*|sleep\w*|nap\w*|tired|bed)\b/u,fi:['Tyyny on minun. Ihmiselle saattaa löytyä pieni nurkka. Tarvitsen herkkuja.','Nukun mielelläni ihmisen naamalla, kunhan ensin saan herkkuja.'],en:['The pillow is mine. The human may have a small corner. I need treats.','I like sleeping on my human’s face, after treats of course.']},
+{re:/\b(tonnikal\w*|kala\w*|tuna|fish|katkarap\w*|shrimp)\b/u,fi:['Tonnikalaa? Kuulin sanan tonnikala. Tarvitsen herkkuja!','Kala on hyvä alku. Entä herkut?'],en:['Tuna? Did someone say tuna? I need treats!','Fish is a good start. What about treats?']},
+{re:/\b(ulkona|ulos|ulkoil\w*|hiir\w*|hiit\w*|lint\w*|mets[aä]\w*|pih\w*|mouse|mice|outside|outdoors|bird\w*|hunt\w*)\b/u,fi:['Olen erittäin pätevä metsästäjä. Siitä huolimatta tarvitsen herkkuja.','Ulkona on paljon tutkittavaa. Sisällä on herkkuja. Vaikea valinta.'],en:['I am an excellent hunter. Nevertheless, I need treats.','There is lots to explore outside. There are treats inside. Tough choice.']},
+{re:/\b(spores|iti[oö]\w*|mutant\w*|maailmanloppu\w*|apocalypse)\b/u,fi:['Pelissäkin tärkeintä on, että saan matkaeväät. Tarvitsen herkkuja.','Varo itiöitä ja muista kissan herkut. Mau.'],en:['Even in a game, snacks for the journey are essential. I need treats.','Watch out for spores and remember the cat treats. Meow.']},
+{re:/\b(peli\w*|pela\w*|kood\w*|ohjelm\w*|linux|tietokone\w*|game\w*|play\w*|cod\w*|computer\w*)\b/u,fi:['Rat Ass Gamesin tärkein työntekijä olen minä. Palkkani maksetaan herkuissa.','Näppäimistö on erinomainen istumapaikka. Tarvitsen herkkuja.'],en:['I am the most important employee at Rat Ass Games. Pay me in treats.','The keyboard is a splendid seat. I need treats.']},
+{re:/\b(ik[aä]\w*|vanha|syntt[aä]\w*|syntym[aä]\w*|birthday|age|how\s+old)\b/u,fi:['Olen nuori ja viisas kissa. Syntymäpäivänäkin tarvitsen herkkuja.','Ikää tärkeämpi kysymys: missä ovat herkut?'],en:['I am a young and wise cat. I need birthday treats too.','A more important question than age: where are the treats?']},
+{re:/\b(rakas\w*|tykk[aä]\w*|ihana|s[oö]p[oö]\w*|love|cute|sweet)\b/u,fi:['Mau. Minäkin tykkään sinusta. Tarvitsen herkkuja.','Kehrään kiitokseksi. Herkkupussi saa silti aueta.'],en:['Meow. I like you too. I need treats.','A thank-you purr. The treat bag can still be opened.']},
+{re:/\b(ruo\w*|sy[oö]\w*|n[aä]lk\w*|herk\w*|kark\w*|food|eat\w*|hungry|treat\w*|snack\w*)\b/u,fi:['Tarvitsen herkkuja.','Mau! Tarvitsen lisää herkkuja.','Ruokakuppi näyttää epäilyttävän tyhjältä. Tarvitsen herkkuja.','Herkut ensin, kysymykset sitten.'],en:['I need treats.','Meow! I need more treats.','The food bowl looks suspiciously empty. I need treats.','Treats first, questions later.']},
+{re:/\b(moi|hei|terve|huomenta|heippa|hello|hi|hey|good\s+morning)\b/u,fi:['Mau, hei! Onko sinulla herkkuja?','Terve! Tarvitsen herkkuja.'],en:['Meow, hello! Do you have treats?','Hi! I need treats.']},
+{re:/\b(heihei|hyv[aä]sti|n[aä]kemiin|moikka|bye|goodbye|see\s+you)\b/u,fi:['Mau! Muista tuoda herkkuja, kun palaat.'],en:['Meow! Bring treats when you return.']}
+];
+const fallback={fi:['Tarvitsen herkkuja.','Mau. Tarvitsen herkkuja.','En oikein tiedä, mutta tarvitsen herkkuja.','Tärkeä kysymys. Vielä tärkeämpää: herkut.','Olisiko sinulla antaa minulle herkkuja?'],en:['I need treats.','Meow. I need treats.','I am not sure, but I need treats.','Important question. More important: treats.','Do you have any treats for me?']};
+function findRule(input){
+ const text=input.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}\s']/gu,' ').replace(/\s+/g,' ').trim();
+ return rules.find(r=>r.re.test(text))||fallback;
+}
+function reply(input,lang,previous){
+ const r=findRule(input),list=r[lang],pool=list.filter(x=>x!==previous);
+ return (pool.length?pool:list)[Math.floor(Math.random()*(pool.length||list.length))];
+}
+const ui={fi:{subtitle:'Mau. Olen valmis keskustelemaan herkuista.',welcome:'Mau! Olen Bruce. Minulla on hieno turkki ja erittäin tärkeää asiaa: tarvitsen herkkuja. Kysy minulta mitä vain!',you:'Sinä',chips:['Mitä kuuluu?','Kerro turkistasi','Missä nukut?','Mitä mieltä olet Pekasta?','Haluatko herkkuja?'],question:'Kysy Brucelta…',send:'Lähetä',notice:'Leikkimielinen botti · Valmiit vastaukset · Viestejä ei lähetetä palvelimelle.',clear:'Tyhjennä keskustelu',log:'Keskustelu'},en:{subtitle:'Meow. I am ready to discuss treats.',welcome:'Meow! I am Bruce. I have fine fur and very important news: I need treats. Ask me anything!',you:'You',chips:['How are you?','Tell me about your fur','Where do you sleep?','What about Pekka?','Want some treats?'],question:'Ask Bruce…',send:'Send',notice:'Playful bot · Prewritten replies · Messages never leave this browser.',clear:'Clear chat',log:'Conversation'}};
+let lang=new URLSearchParams(location.search).get('lang')==='en'?'en':'fi',previous='',timer=null;
+const el=id=>document.getElementById(id),messages=el('messages'),question=el('question'),sendButton=el('send');
+function add(who,content){
+ const row=document.createElement('div'),label=document.createElement('span'),bubble=document.createElement('div');
+ row.className='message '+(who==='user'?'user':'bruce');label.className='speaker';bubble.className='bubble';
+ label.textContent=who==='user'?ui[lang].you:'Bruce';bubble.textContent=content;row.append(label,bubble);messages.append(row);messages.scrollTop=messages.scrollHeight;
+}
+function reset(){clearTimeout(timer);timer=null;previous='';messages.replaceChildren();question.value='';sendButton.disabled=false;add('bruce',ui[lang].welcome)}
+function ask(raw){
+ const value=raw.trim().slice(0,300);if(!value||timer!==null)return;
+ add('user',value);question.value='';sendButton.disabled=true;
+ timer=setTimeout(()=>{timer=null;previous=reply(value,lang,previous);add('bruce',previous);sendButton.disabled=false},320);
+}
+function render(){
+ document.documentElement.lang=lang;const t=ui[lang];el('language').textContent=lang==='fi'?'EN':'FI';el('subtitle').textContent=t.subtitle;question.placeholder=t.question;question.setAttribute('aria-label',t.question);sendButton.textContent=t.send;el('notice').textContent=t.notice;el('clear').textContent=t.clear;messages.setAttribute('aria-label',t.log);
+ el('suggestions').replaceChildren();for(const q of t.chips){const b=document.createElement('button');b.type='button';b.textContent=q;b.onclick=()=>ask(q);el('suggestions').append(b)}
+}
+el('composer').addEventListener('submit',e=>{e.preventDefault();ask(question.value)});
+el('clear').onclick=reset;
+el('language').onclick=()=>{lang=lang==='fi'?'en':'fi';render();reset()};
+render();reset();
+</script></body></html>
