@@ -1,0 +1,19 @@
+name: Deploy Ratass Games
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: self-hosted
+    steps:
+      - name: Update website from main
+        run: |
+          set -euo pipefail
+          git -C /var/www/ratassgames fetch --prune origin main
+          git -C /var/www/ratassgames reset --hard origin/main
