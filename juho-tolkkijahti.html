@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Juho ja tölkkijahti · Rat Ass Games</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#141612;color:#f4f1e8;font:17px/1.5 system-ui,sans-serif;text-align:center;padding:20px}
+main{max-width:760px;margin:auto}a{color:#d5dfad}.panel{background:#242820;border:1px solid #596047;border-radius:16px;padding:18px}
+h1{font-size:clamp(32px,7vw,54px);margin:8px 0;color:#d5dfad}p{margin:8px auto 16px}
+canvas{display:block;width:100%;max-width:640px;height:auto;margin:12px auto;background:linear-gradient(#8cc7d2,#e5d7a2 78%,#637b48 78%);border:4px solid #d5dfad;border-radius:12px;touch-action:none}
+.stats{display:flex;justify-content:center;gap:28px;font-size:20px;font-weight:700;flex-wrap:wrap}.controls{display:flex;justify-content:center;gap:18px;margin:12px auto}
+button{border:0;border-radius:12px;background:#d5dfad;color:#171a13;font-weight:800;font-size:20px;padding:13px 22px;cursor:pointer;touch-action:none}button:focus{outline:3px solid white;outline-offset:3px}
+#message{min-height:28px;font-weight:700;color:#ffe29a}.back{display:inline-block;margin:16px}
+</style></head>
+<body><main><a class="back" href="index.html">← Takaisin Rat Ass Gamesiin</a><section class="panel">
+<h1>🍺 Juho ja tölkkijahti 😁</h1>
+<p>Liikuta Juhoa ja kerää putoavat tölkit! Jokainen tölkki kasvattaa hymyä. Kerää niin monta kuin ehdit 45 sekunnissa.</p>
+<div class="stats"><span>Pisteet: <b id="score">0</b></span><span>Aikaa: <b id="time">45</b> s</span></div>
+<canvas id="game" width="640" height="420" aria-label="Peli: kerää putoavat tölkit"></canvas>
+<div class="controls"><button id="left" aria-label="Vasemmalle">◀</button><button id="start">Aloita peli</button><button id="right" aria-label="Oikealle">▶</button></div>
+<div id="message" aria-live="polite">Paina Aloita peli!</div>
+<p><small>Ohjaus: nuolinäppäimet, A ja D tai ruudun painikkeet.</small></p>
+</section></main>
+<script>
+(()=>{const c=document.getElementById('game'),ctx=c.getContext('2d'),scoreEl=document.getElementById('score'),timeEl=document.getElementById('time'),msg=document.getElementById('message'),start=document.getElementById('start');
+let player={x:320,y:350},cans=[],score=0,time=45,running=false,last=0,spawn=0,raf=0,keys={};let smile=0;
+function face(){const x=player.x,y=player.y;ctx.save();ctx.translate(x,y);
+ctx.fillStyle='#34506b';ctx.fillRect(-24,18,48,42);ctx.fillStyle='#e9b88c';ctx.beginPath();ctx.arc(0,-12,28,0,Math.PI*2);ctx.fill();
+ctx.fillStyle='#3a271f';ctx.beginPath();ctx.arc(0,-20,29,Math.PI,Math.PI*2);ctx.fill();ctx.fillRect(-28,-20,56,10);
+ctx.fillStyle='#211b18';ctx.beginPath();ctx.arc(-10,-12,3,0,Math.PI*2);ctx.arc(10,-12,3,0,Math.PI*2);ctx.fill();
+ctx.strokeStyle='#7d3029';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,Math.max(3,5+smile),.15,Math.PI-.15);ctx.stroke();
+ctx.restore()}
+function can(a){ctx.save();ctx.translate(a.x,a.y);ctx.rotate(a.rot);ctx.fillStyle='#d9e0d1';ctx.fillRect(-10,-17,20,34);ctx.fillStyle='#24734b';ctx.fillRect(-10,-8,20,13);ctx.fillStyle='#d4d7cc';ctx.fillRect(-6,-21,12,4);ctx.fillStyle='#f6f1db';ctx.font='bold 8px sans-serif';ctx.textAlign='center';ctx.fillText('KALJA',0,1);ctx.restore()}
+function draw(){ctx.clearRect(0,0,640,420);ctx.fillStyle='#526c42';ctx.fillRect(0,328,640,92);ctx.fillStyle='#fff4d2';ctx.font='bold 16px system-ui';ctx.fillText('TÖLKKIJAHTI',18,28);cans.forEach(can);face()}
+function reset(){score=0;time=45;cans=[];player.x=320;smile=0;scoreEl.textContent=score;timeEl.textContent=time;draw()}
+function end(){running=false;cancelAnimationFrame(raf);start.textContent='Pelaa uudelleen';msg.textContent='Aika loppui! Juho hymyilee '+(score>0?'😄':'🙂')+' Keräsit '+score+' tölkkiä.'}
+function loop(t){if(!running)return;const dt=Math.min((t-last)/1000,.05);last=t;time-=dt;spawn+=dt;
+if(keys.ArrowLeft||keys.a||keys.A)player.x-=260*dt;if(keys.ArrowRight||keys.d||keys.D)player.x+=260*dt;player.x=Math.max(32,Math.min(608,player.x));
+if(spawn>.72){spawn=0;cans.push({x:28+Math.random()*584,y:-24,rot:(Math.random()-.5)*.4})}
+for(let i=cans.length-1;i>=0;i--){const a=cans[i];a.y+=175*dt;if(Math.abs(a.x-player.x)<32&&Math.abs(a.y-350)<40){cans.splice(i,1);score++;smile=Math.min(23,smile+2);scoreEl.textContent=score}else if(a.y>450)cans.splice(i,1)}
+timeEl.textContent=Math.max(0,Math.ceil(time));draw();if(time<=0){end();return}raf=requestAnimationFrame(loop)}
+function begin(){cancelAnimationFrame(raf);reset();running=true;last=performance.now();start.textContent='Aloita alusta';msg.textContent='Nappaa tölkit!';raf=requestAnimationFrame(loop)}
+start.addEventListener('click',begin);window.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();keys[e.key]=true;if(!running&&e.key==='Enter')begin()});window.addEventListener('keyup',e=>keys[e.key]=false);
+function hold(id,key){const b=document.getElementById(id);b.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true;b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>keys[key]=false))}
+hold('left','ArrowLeft');hold('right','ArrowRight');draw();
+})();</script></body></html>
